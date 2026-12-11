@@ -269,7 +269,12 @@ const PROXIES=[['SPY','S&P 500 ETF','spx'],['QQQ','Nasdaq-100 ETF','ndx'],['EWS'
 const KEY='mmd2-finnhub';const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}};
 const why=e=>e.name==='AbortError'?'timed out':/Failed to fetch|NetworkError|Load failed/i.test(e.message||'')?'blocked by the browser (site does not allow web-page requests) or offline':(e.message||'failed');
 async function getJSON(url,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw new Error('not JSON (site may be in maintenance)');return await r.json()}finally{clearTimeout(t)}}
-async function fetchLiveMarketData(){const out={at:new Date(),fx:null,quotes:{},err:{}},key=getKey();
+async function fetchLiveMarketData(){
+ // 1. Server-side function (Netlify: /api/market) holds the Finnhub key and fetches MAS without browser limits.
+ if(location.protocol==='https:'&&!/claude\.ai$|claudeusercontent/.test(location.hostname)){try{const p=await getJSON('/api/market',6000);
+  if(p&&p.via==='server'){const n=Object.keys(p.quotes||{}).length;if(n||p.fx||!getKey())return{at:new Date(p.at||Date.now()),fx:p.fx||null,quotes:p.quotes||{},err:p.err||{},via:'server'}}}catch{}}
+ // 2. Direct from the browser, with a key the viewer saved in this browser.
+ const out={at:new Date(),fx:null,quotes:{},err:{}},key=getKey();
  const fxP=getJSON(MAS_FX_URL).then(j=>{const rs=j?.result?.records||[],a=rs[0]||{},b=rs[1]||{},v=parseFloat(a.usd_sgd),pv=parseFloat(b.usd_sgd);if(!(v>0))throw new Error('no usd_sgd field');out.fx={v,pv:pv>0?pv:null,date:a.end_of_day||''}}).catch(e=>{out.err.mas=why(e)});
  const qP=key?Promise.all(PROXIES.map(([sym])=>getJSON(`${FINNHUB_QUOTE}?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`).then(d=>{if(!(d&&d.c>0))throw new Error('empty quote');out.quotes[sym]={price:d.c,changePct:d.dp,change:d.d,prevClose:d.pc,t:d.t}}).catch(e=>{out.err.finnhub=why(e)}))):Promise.resolve(out.err.finnhub='no API key set');
  await Promise.all([fxP,qP]);return out}
@@ -282,7 +287,7 @@ function renderLive(L){const q=L?.quotes||{},nLive=Object.keys(q).length;
  $('#liveNote').textContent=nLive?`${nLive} of ${PROXIES.length} live · ${sgtTime(L.at)} SGT`:'Showing imported snapshot';
  const lv=$('#lv-usdsgd');if(lv)lv.innerHTML=L?.fx?`<span class="pill on">LIVE</span> MAS end-of-day ${esc(L.fx.date)}: <b>${f(L.fx.v,4)}</b>${L.fx.pv?` <span class="${cl(L.fx.pv-L.fx.v)}">(${sg((L.fx.v/L.fx.pv-1)*100,2,'%')})</span>`:''} · ${link('https://eservices.mas.gov.sg/statistics/msb/ExchangeRates.aspx','MAS')}`:`<span class="pill">SNAPSHOT</span> MAS live rate unavailable: ${esc(L?.err?.mas||'not fetched yet')}`;
  const parts=[`MAS ${L?.fx?'live':'✕ '+(L?.err?.mas||'')}`,`Finnhub ${nLive?nLive+'/'+PROXIES.length+' live':'✕ '+(L?.err?.finnhub||'')}`];
- $('#liveSt').textContent=L?`Live data (${sgtTime(L.at)}): ${parts.join(' · ')}${!L.fx&&!nLive?' · using imported data':''}`:'Live data: checking…'}
+ $('#liveSt').textContent=L?`Live data${L.via==='server'?' via server':''} (${sgtTime(L.at)}): ${parts.join(' · ')}${!L.fx&&!nLive?' · using imported data':''}`:'Live data: checking…'}
 let liveBusy=false;
 async function refreshLive(){if(liveBusy)return;liveBusy=true;$('#refreshBtn').disabled=true;$('#liveSt').textContent='Live data: fetching…';
  try{renderLive(await fetchLiveMarketData())}catch{renderLive({at:new Date(),quotes:{},err:{mas:'failed',finnhub:'failed'}})}finally{liveBusy=false;$('#refreshBtn').disabled=false}}
