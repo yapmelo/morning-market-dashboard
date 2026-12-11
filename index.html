@@ -64,7 +64,7 @@ th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--ink)}.scroll{overflow:aut
 .dn-card svg{width:150px;height:150px}.dn-card svg text{fill:var(--ink)}
 .lg{display:grid;gap:3px;width:100%;font-size:12.5px}.lg div{display:grid;grid-template-columns:12px 1fr auto;gap:6px;align-items:center}.lg i{width:10px;height:10px;border-radius:2px}
 .samp{font-size:11px;color:var(--mute)}
-.keybox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:4px max(2vw,12px) 8px}.keybox input{min-height:34px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--pn);width:min(320px,100%)}
+.keybox[hidden]{display:none}.keybox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:4px max(2vw,12px) 8px}.keybox input{min-height:34px;font-size:16px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--pn);width:min(320px,100%)}
 .tile .lv{font-size:12px;border-top:1px dashed var(--line);padding-top:3px}.tile.fb .v{color:var(--mute)}
 .pill{display:inline-block;font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:999px;background:var(--pn);color:var(--mute);margin-left:4px;vertical-align:middle}.pill.on{background:var(--up);color:#fff}
 details.paste textarea{width:100%;min-height:110px;font:13px ui-monospace,monospace;background:var(--pn2);border:1px solid var(--line);border-radius:6px;padding:8px}
@@ -95,21 +95,21 @@ details.paste textarea{width:100%;min-height:110px;font:13px ui-monospace,monosp
 <section class="page" id="pg-pulse">
   <div class="head"><h2 id="title">Daily macro &amp; market pulse</h2><p>Each figure shows its date, change, chart and source. Drag a panel by its title bar; resize from its lower-right corner.</p></div>
   <div class="grid-stack" data-page="pulse">
-    <div class="grid-stack-item" gs-id="kpi" gs-x="0" gs-y="0" gs-w="12" gs-h="5"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Markets, rates &amp; volatility</h3><span class="grip">⋮⋮</span></header><div class="pb">
+    <div class="grid-stack-item" gs-id="kpi" gs-x="0" gs-y="0" gs-w="12" gs-h="7"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Markets, rates &amp; volatility</h3><span class="grip">⋮⋮</span></header><div class="pb">
       <div class="tiles" id="kpiT"></div></div></section></div></div>
-    <div class="grid-stack-item" gs-id="regime" gs-x="0" gs-y="5" gs-w="12" gs-h="5"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Regime &amp; inflation</h3><span class="grip">⋮⋮</span></header><div class="pb">
+    <div class="grid-stack-item" gs-id="regime" gs-x="0" gs-y="7" gs-w="12" gs-h="7"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Regime &amp; inflation</h3><span class="grip">⋮⋮</span></header><div class="pb">
       <div class="tiles" id="regT"></div></div></section></div></div>
-    <div class="grid-stack-item" gs-id="live" gs-x="0" gs-y="10" gs-w="12" gs-h="4"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Live ETF proxies</h3><span class="note" id="liveNote"></span><span class="grip">⋮⋮</span></header><div class="pb">
+    <div class="grid-stack-item" gs-id="live" gs-x="0" gs-y="14" gs-w="12" gs-h="5"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Live ETF proxies</h3><span class="note" id="liveNote"></span><span class="grip">⋮⋮</span></header><div class="pb">
       <div class="tiles" id="liveT"></div>
       <div class="samp">Live quotes from Finnhub when a key is set and the page can reach it; otherwise the matching figure from the imported snapshot. ETF prices are proxies and are never mixed into the index charts.</div>
     </div></section></div></div>
-    <div class="grid-stack-item" gs-id="brief" gs-x="0" gs-y="14" gs-w="7" gs-h="7"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Morning brief</h3><span class="grip">⋮⋮</span></header><div class="pb">
+    <div class="grid-stack-item" gs-id="brief" gs-x="0" gs-y="19" gs-w="7" gs-h="7"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Morning brief</h3><span class="grip">⋮⋮</span></header><div class="pb">
       <div class="regime"><div><div class="note">Risk appetite</div><div class="g" id="rgL">—</div></div><div class="meter"><i id="rgN" style="left:50%"></i></div></div>
       <ul class="sc" id="recap"></ul>
       <div class="sub">Top 3 drivers: largest moves against each series' usual daily move</div><ol id="drv"></ol>
       <div class="samp">Written from the source data on this page.</div>
     </div></section></div></div>
-    <div class="grid-stack-item" gs-id="cal" gs-x="7" gs-y="14" gs-w="5" gs-h="7"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Upcoming macro dates (SGT)</h3><span class="grip">⋮⋮</span></header><div class="pb">
+    <div class="grid-stack-item" gs-id="cal" gs-x="7" gs-y="19" gs-w="5" gs-h="7"><div class="grid-stack-item-content"><section class="pn"><header class="ph"><h3>Upcoming macro dates (SGT)</h3><span class="grip">⋮⋮</span></header><div class="pb">
       <div class="scroll"><table><thead><tr><th>When (SGT)</th><th>Release</th><th class="n">Prior</th><th>Source</th></tr></thead><tbody id="calB"></tbody></table></div>
       <div class="samp">Confirmed release dates only.</div>
     </div></section></div></div>
@@ -267,10 +267,11 @@ const MAS_FX_URL='https://eservices.mas.gov.sg/api/action/datastore/search.json?
 const FINNHUB_QUOTE='https://finnhub.io/api/v1/quote';
 const PROXIES=[['SPY','S&P 500 ETF','spx'],['QQQ','Nasdaq-100 ETF','ndx'],['EWS','MSCI Singapore ETF','sti'],['HYG','High-yield bond ETF','hy'],['GLD','Gold ETF','gold'],['USO','US oil fund','brent']];
 const KEY='mmd2-finnhub';const getKey=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}};
+const why=e=>e.name==='AbortError'?'timed out':/Failed to fetch|NetworkError|Load failed/i.test(e.message||'')?'blocked by the browser (site does not allow web-page requests) or offline':(e.message||'failed');
 async function getJSON(url,ms=8000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);const ct=r.headers.get('content-type')||'';if(!ct.includes('json'))throw new Error('not JSON (site may be in maintenance)');return await r.json()}finally{clearTimeout(t)}}
 async function fetchLiveMarketData(){const out={at:new Date(),fx:null,quotes:{},err:{}},key=getKey();
- const fxP=getJSON(MAS_FX_URL).then(j=>{const rs=j?.result?.records||[],a=rs[0]||{},b=rs[1]||{},v=parseFloat(a.usd_sgd),pv=parseFloat(b.usd_sgd);if(!(v>0))throw new Error('no usd_sgd field');out.fx={v,pv:pv>0?pv:null,date:a.end_of_day||''}}).catch(e=>{out.err.mas=e.name==='AbortError'?'timed out':(e.message||'blocked')});
- const qP=key?Promise.all(PROXIES.map(([sym])=>getJSON(`${FINNHUB_QUOTE}?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`).then(d=>{if(!(d&&d.c>0))throw new Error('empty quote');out.quotes[sym]={price:d.c,changePct:d.dp,change:d.d,prevClose:d.pc,t:d.t}}).catch(e=>{out.err.finnhub=e.name==='AbortError'?'timed out':(e.message||'blocked')}))):Promise.resolve(out.err.finnhub='no API key set');
+ const fxP=getJSON(MAS_FX_URL).then(j=>{const rs=j?.result?.records||[],a=rs[0]||{},b=rs[1]||{},v=parseFloat(a.usd_sgd),pv=parseFloat(b.usd_sgd);if(!(v>0))throw new Error('no usd_sgd field');out.fx={v,pv:pv>0?pv:null,date:a.end_of_day||''}}).catch(e=>{out.err.mas=why(e)});
+ const qP=key?Promise.all(PROXIES.map(([sym])=>getJSON(`${FINNHUB_QUOTE}?symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(key)}`).then(d=>{if(!(d&&d.c>0))throw new Error('empty quote');out.quotes[sym]={price:d.c,changePct:d.dp,change:d.d,prevClose:d.pc,t:d.t}}).catch(e=>{out.err.finnhub=why(e)}))):Promise.resolve(out.err.finnhub='no API key set');
  await Promise.all([fxP,qP]);return out}
 const sgtTime=d=>d.toLocaleString('en-SG',{timeZone:'Asia/Singapore',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hour12:false});
 function renderLive(L){const q=L?.quotes||{},nLive=Object.keys(q).length;
